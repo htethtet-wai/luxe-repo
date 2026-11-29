@@ -34,10 +34,7 @@
                         <div class="toolbar-left"><input id="product-search" class="admin-search" type="search"
                                 placeholder="Search name or SKU"><select id="product-category" class="admin-select">
                                 <option>All</option>
-                                <option>Cosmetics</option>
-                                <option>Stationery</option>
-                                <option>Clothing</option>
-                                <option>Electronics</option>
+                               <option value="" th:each="category:${cList}" th:text="${category.name}"></option>
                             </select></div>
                         <div class="toolbar-right"><span class="admin-eyebrow">8 products</span></div>
                     </div>
@@ -191,10 +188,8 @@
                                                 class="admin-form-control" name="name" required></div>
                                         <div><label class="admin-form-label">Category</label><select
                                                 class="admin-form-control" name="category">
-                                                <option>Cosmetics</option>
-                                                <option>Stationery</option>
-                                                <option>Clothing</option>
-                                                <option>Electronics</option>
+                                                <option th:each="category:${cList}" th:text="${category.name}"></option>
+
                                             </select></div>
                                         <div><label class="admin-form-label">Price</label><input
                                                 class="admin-form-control" name="price" type="number" min="0"

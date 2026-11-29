@@ -53,7 +53,9 @@
                     </a>
 
                     <button class="admin-btn admin-btn-primary"
-                            id="quick-add-button">
+                            id="quick-add-button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#product-modal">
 
                         <i class="bi bi-plus-lg"></i>
                         <span>Quick add</span>
@@ -128,6 +130,43 @@
                         </div>
 
                     </div>
+                    <!-- dialog box -->
+                    <div class="modal fade admin-modal" id="product-modal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 class="modal-title">Add a new product</h2><button class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form id="product-form">
+                                <div class="modal-body">
+                                    <div class="admin-form-grid">
+                                        <div><label class="admin-form-label">Product name</label><input
+                                                class="admin-form-control" name="name" required></div>
+                                        <div><label class="admin-form-label">Category</label><select
+                                                class="admin-form-control" name="category">
+                                                <option th:each="category:${cList}" th:text="${category.name}"></option>
+
+                                            </select></div>
+                                        <div><label class="admin-form-label">Price</label><input
+                                                class="admin-form-control" name="price" type="number" min="0"
+                                                step="0.01" required></div>
+                                        <div><label class="admin-form-label">Opening stock</label><input
+                                                class="admin-form-control" name="stock" type="number" min="0" required>
+                                        </div>
+                                        <div class="full"><label class="admin-form-label">Image path</label><input
+                                                class="admin-form-control" name="image"
+                                                value="assets/cosmetics-cream.jpg"></div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer"><button type="button" class="admin-btn admin-btn-light"
+                                        data-bs-dismiss="modal">Cancel</button><button
+                                        class="admin-btn admin-btn-primary" type="submit">Create product row</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
 
                     <!-- DASHBOARD GRID -->
                     <div class="admin-dashboard-grid">

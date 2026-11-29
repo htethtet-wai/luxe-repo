@@ -19,9 +19,9 @@ public class CategoryController {
     private CategoryRepository categoryRepository;
 
     @GetMapping ("/categories")
-    public String getCategories(Model model){
-       List<Category> clist =categoryRepository.findAll(); //= Select * from category
-       model.addAttribute("cList",clist); 
+    public String getCategories(){
+    //    List<Category> clist =categoryRepository.findAll(); //= Select * from category
+    //    model.addAttribute("cList",clist); 
        return "admin/categories";
     }
     @PostMapping ("/category/save") //for inlucde form page use postMapping

@@ -47,7 +47,8 @@ function renderShell() {
     if (currentPage === "products") {
       $("#product-modal-trigger")?.click();
     } else {
-      window.location.href = "products.html#new-product";
+      // window.location.href = "products.html#new-product";
+      bootstrap.Modal.getOrCreateInstance($('product-modal'))?.show();
     }
   });
 }
