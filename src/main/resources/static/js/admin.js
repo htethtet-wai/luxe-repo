@@ -1,35 +1,36 @@
 const $ = (selector, scope = document) => scope.querySelector(selector);
-const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+const $$ = (selector, scope = document) => [
+  ...scope.querySelectorAll(selector),
+];
 
-const currentPage = document.body.dataset.adminPage || 'dashboard';
+const currentPage = document.body.dataset.adminPage || "dashboard";
 
 function showToast(message) {
-  const toast = document.createElement('div');
-  toast.className = 'admin-toast';
+  const toast = document.createElement("div");
+  toast.className = "admin-toast";
   toast.textContent = message;
   document.body.appendChild(toast);
   window.setTimeout(() => toast.remove(), 2600);
 }
 
 function renderShell() {
-
   const labels = {
-    dashboard: ['Overview', 'Your store at a glance'],
-    products: ['Products & inventory', 'Keep the edit fresh and ready'],
-    orders: ['Orders', 'Review and move orders forward'],
-    customers: ['Customers', 'The people behind every order'],
-    categories: ['Categories', 'Shape how shoppers browse'],
-    settings: ['Settings', 'Tune your store workspace']
+    dashboard: ["Overview", "Your store at a glance"],
+    products: ["Products & inventory", "Keep the edit fresh and ready"],
+    orders: ["Orders", "Review and move orders forward"],
+    customers: ["Customers", "The people behind every order"],
+    categories: ["Categories", "Shape how shoppers browse"],
+    settings: ["Settings", "Tune your store workspace"],
   };
 
   // Active navigation
-  $$('[data-page]').forEach((link) => {
-    link.classList.toggle('active', link.dataset.page === currentPage);
+  $$("[data-page]").forEach((link) => {
+    link.classList.toggle("active", link.dataset.page === currentPage);
   });
 
   // Dynamic page title and subtitle
-  const pageTitle = $('.admin-page-title');
-  const pageSubtitle = $('#admin-topbar p');
+  const pageTitle = $(".admin-page-title");
+  const pageSubtitle = $("#admin-topbar p");
 
   if (labels[currentPage]) {
     if (pageTitle) pageTitle.textContent = labels[currentPage][0];
@@ -37,175 +38,203 @@ function renderShell() {
   }
 
   // Sidebar toggle
-  $('#admin-menu-toggle')?.addEventListener('click', () => {
-    $('#admin-sidebar')?.classList.toggle('open');
+  $("#admin-menu-toggle")?.addEventListener("click", () => {
+    $("#admin-sidebar")?.classList.toggle("open");
   });
 
   // Quick Add button
-  $('#quick-add-button')?.addEventListener('click', () => {
-
-    if (currentPage === 'products') {
-      $('#product-modal-trigger')?.click();
+  $("#quick-add-button")?.addEventListener("click", () => {
+    if (currentPage === "products") {
+      $("#product-modal-trigger")?.click();
     } else {
-      window.location.href = 'products.html#new-product';
+      window.location.href = "products.html#new-product";
     }
-
   });
-
 }
 
-function rowMatches(row, query, category = 'All') {
-  const text = `${row.dataset.name || ''} ${row.dataset.sku || ''} ${row.dataset.email || ''}`.toLowerCase();
-  return (!query || text.includes(query)) && (category === 'All' || row.dataset.category === category);
+function rowMatches(row, query, category = "All") {
+  const text =
+    `${row.dataset.name || ""} ${row.dataset.sku || ""} ${row.dataset.email || ""}`.toLowerCase();
+  return (
+    (!query || text.includes(query)) &&
+    (category === "All" || row.dataset.category === category)
+  );
 }
 
 function initProducts() {
-  const search = $('#product-search');
-  const category = $('#product-category');
-  const body = $('#products-table-body');
+  const search = $("#product-search");
+  const category = $("#product-category");
+  const body = $("#products-table-body");
 
   if (!body) return;
 
   const filterRows = () => {
-    const query = (search?.value || '').trim().toLowerCase();
-    const selectedCategory = category?.value || 'All';
+    const query = (search?.value || "").trim().toLowerCase();
+    const selectedCategory = category?.value || "All";
 
-    $$('#products-table-body tr[data-name]').forEach((row) => {
+    $$("#products-table-body tr[data-name]").forEach((row) => {
       row.hidden = !rowMatches(row, query, selectedCategory);
     });
   };
 
-  search?.addEventListener('input', filterRows);
-  category?.addEventListener('change', filterRows);
+  search?.addEventListener("input", filterRows);
+  category?.addEventListener("change", filterRows);
 
-  $$('.product-edit').forEach((button) => button.addEventListener('click', () => {
-    const row = button.closest('tr');
-    const stock = row?.querySelector('[data-stock]');
+  $$(".product-edit").forEach((button) =>
+    button.addEventListener("click", () => {
+      const row = button.closest("tr");
+      const stock = row?.querySelector("[data-stock]");
 
-    if (!row || !stock) return;
+      if (!row || !stock) return;
 
-    const nextStock = window.prompt(
-      `Update stock for ${row.dataset.name}`,
-      stock.dataset.stock || stock.textContent.trim()
-    );
+      const nextStock = window.prompt(
+        `Update stock for ${row.dataset.name}`,
+        stock.dataset.stock || stock.textContent.trim(),
+      );
 
-    if (nextStock === null || Number.isNaN(Number(nextStock))) return;
+      if (nextStock === null || Number.isNaN(Number(nextStock))) return;
 
-    stock.dataset.stock = String(Math.max(0, Number(nextStock)));
-    stock.textContent = `${stock.dataset.stock} in stock`;
+      stock.dataset.stock = String(Math.max(0, Number(nextStock)));
+      stock.textContent = `${stock.dataset.stock} in stock`;
 
-    showToast('Inventory updated in the current page.');
-  }));
+      showToast("Inventory updated in the current page.");
+    }),
+  );
 
-  $('#product-form')?.addEventListener('submit', (event) => {
+  $("#product-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
 
     const form = new FormData(event.currentTarget);
-    const name = String(form.get('name') || 'New product');
-    const categoryValue = String(form.get('category') || 'Uncategorized');
-    const price = Number(form.get('price') || 0).toFixed(2);
-    const stockValue = String(Number(form.get('stock') || 0));
-    const image = String(form.get('image') || 'assets/cosmetics-cream.jpg');
+    const name = String(form.get("name") || "New product");
+    const categoryValue = String(form.get("category") || "Uncategorized");
+    const price = Number(form.get("price") || 0).toFixed(2);
+    const stockValue = String(Number(form.get("stock") || 0));
+    const image = String(form.get("image") || "assets/cosmetics-cream.jpg");
 
-    const row = document.createElement('tr');
+    const row = document.createElement("tr");
 
     row.dataset.name = name;
     row.dataset.category = categoryValue;
-    row.dataset.sku = 'NEW';
+    row.dataset.sku = "NEW";
 
-    row.innerHTML = `<td><div class="table-product"><img src="${image}" alt=""><div><strong>${name}</strong><small>NEW</small></div></div></td><td>${categoryValue}</td><td>$${price}</td><td><span class="status-pill active">Active</span></td><td><span class="status-pill ${Number(stockValue) < 10 ? 'pending' : 'active'}" data-stock="${stockValue}">${stockValue} in stock</span></td><td><button class="icon-btn product-edit" type="button" title="Edit product"><i class="bi bi-pencil"></i></button></td>`;
+    row.innerHTML = `<td><div class="table-product"><img src="${image}" alt=""><div><strong>${name}</strong><small>NEW</small></div></div></td><td>${categoryValue}</td><td>$${price}</td><td><span class="status-pill active">Active</span></td><td><span class="status-pill ${Number(stockValue) < 10 ? "pending" : "active"}" data-stock="${stockValue}">${stockValue} in stock</span></td><td><button class="icon-btn product-edit" type="button" title="Edit product"><i class="bi bi-pencil"></i></button></td>`;
 
     body.prepend(row);
 
-    row.querySelector('.product-edit').addEventListener('click', () => {
-      showToast('Edit this row through your controller-backed form.');
+    row.querySelector(".product-edit").addEventListener("click", () => {
+      showToast("Edit this row through your controller-backed form.");
     });
 
-    bootstrap.Modal.getInstance($('#product-modal'))?.hide();
+    bootstrap.Modal.getInstance($("#product-modal"))?.hide();
 
     event.currentTarget.reset();
 
-    showToast('Product row added to the page. Submit it to your backend to persist it.');
+    showToast(
+      "Product row added to the page. Submit it to your backend to persist it.",
+    );
   });
 
-  if (window.location.hash === '#new-product') {
-    bootstrap.Modal.getOrCreateInstance($('#product-modal'))?.show();
+  if (window.location.hash === "#new-product") {
+    bootstrap.Modal.getOrCreateInstance($("#product-modal"))?.show();
   }
 
   filterRows();
 }
 
 function initOrders() {
-  const filter = $('#order-status');
+  const filter = $("#order-status");
 
-  const rows = () => $$('#orders-table-body tr[data-status]');
+  const rows = () => $$("#orders-table-body tr[data-status]");
 
   const applyFilter = () => {
-    const status = (filter?.value || 'All').toLowerCase();
+    const status = (filter?.value || "All").toLowerCase();
 
     rows().forEach((row) => {
-      row.hidden = status !== 'all' && row.dataset.status !== status;
+      row.hidden = status !== "all" && row.dataset.status !== status;
     });
   };
 
-  filter?.addEventListener('change', applyFilter);
+  filter?.addEventListener("change", applyFilter);
 
-  $$('.order-status-select').forEach((select) => select.addEventListener('change', () => {
-    const row = select.closest('tr');
+  $$(".order-status-select").forEach((select) =>
+    select.addEventListener("change", () => {
+      const row = select.closest("tr");
 
-    row.dataset.status = select.value;
+      row.dataset.status = select.value;
 
-    showToast('Order status changed on the current page. Persist it through your controller.');
+      showToast(
+        "Order status changed on the current page. Persist it through your controller.",
+      );
 
-    applyFilter();
-  }));
+      applyFilter();
+    }),
+  );
 
   applyFilter();
 }
 
 function initCustomers() {
-  const search = $('#customer-search');
+  const search = $("#customer-search");
 
   const filterRows = () => {
-    const query = (search?.value || '').trim().toLowerCase();
+    const query = (search?.value || "").trim().toLowerCase();
 
-    $$('#customers-table-body tr[data-name]').forEach((row) => {
+    $$("#customers-table-body tr[data-name]").forEach((row) => {
       row.hidden = !rowMatches(row, query);
     });
   };
 
-  search?.addEventListener('input', filterRows);
+  search?.addEventListener("input", filterRows);
 
   filterRows();
 }
 
 function initCategories() {
-  $('#category-add')?.addEventListener('click', () => {
-    const name = window.prompt('New category name');
+  const modalElement = $("#category-modal", document);
 
-    if (!name?.trim()) return;
+  modalElement.addEventListener("click", function (event) {
+    const option = event.target.closest(".icon-option");
 
-    const card = document.createElement('article');
+    if (!option) return;
 
-    card.className = 'category-card';
+    // Get selected values
+    const icon = option.dataset.icon;
+    const name = option.dataset.name;
 
-    card.innerHTML = `<div class="category-card-icon"><i class="bi bi-grid"></i></div><h3>${name.trim()}</h3><p>Add the category description through your controller.</p><div class="category-card-footer"><span class="admin-eyebrow">0 products</span><button class="icon-btn" type="button"><i class="bi bi-pencil"></i></button></div>`;
+    // Update dropdown preview
+    $("#iconPreview", modalElement).className = `bi ${icon} me-2`;
+    $("#iconSelectedText", modalElement).textContent = name;
 
-    $('#category-grid')?.append(card);
+    // Fill text fields below dropdown
+    $("#category-name", modalElement).value = name;
+    $("#category-icon", modalElement).value = icon;
 
-    showToast('Category added to the current page. Persist it through your backend.');
+    // Trigger input event for automatic slug generation
+    $("#category-name", modalElement).dispatchEvent(
+      new Event("input", { bubbles: true }),
+    );
   });
 
-  $$('.category-edit').forEach((button) => button.addEventListener('click', () => {
-    showToast('Edit this category through your controller-backed form.');
-  }));
+  const nameInput = $("#category-name", modalElement);
+  const slugInput = $("#category-slug", modalElement);
+
+  // Automatically generate slug from category name
+  nameInput.addEventListener("input", function () {
+    slugInput.value = this.value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  });
 }
 
 function initSettings() {
-  $('#settings-form')?.addEventListener('submit', (event) => {
+  $("#settings-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    showToast('Settings submitted. Handle persistence in your Spring Boot controller.');
+    showToast(
+      "Settings submitted. Handle persistence in your Spring Boot controller.",
+    );
   });
 }
 
@@ -218,4 +247,28 @@ function initAdmin() {
   initSettings();
 }
 
-document.addEventListener('DOMContentLoaded', initAdmin);
+document.addEventListener("DOMContentLoaded", initAdmin);
+
+// // ICON SET To show
+// document.querySelectorAll('.icon-option').forEach(option => {
+
+//   option.addEventListener('click', function () {
+
+//     const icon = this.dataset.icon;
+//     const name = this.dataset.name;
+
+//     // Save selected icon
+//     document.getElementById('categoryIcon').value = icon;
+
+//     // Update preview
+//     document.getElementById('iconPreview').className = `bi ${icon} me-2`;
+
+//     // Update selected text
+//     document.getElementById('iconSelectedText').textContent = name;
+
+//   });
+
+// });
+// show selected icon name in textbox
+
+// SELECT CATEGORY FROM DROPDOWN
