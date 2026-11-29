@@ -9,10 +9,7 @@ public class AdminController {
     public String getIndex(){
         return "admin/index"; // means index.html under admin in forder
     }
-    @GetMapping ("/categories")
-    public String getCategories(){
-        return "admin/categories";
-    }
+    
     @GetMapping ("/customers")
     public String getCustomers(){
         return "admin/customers";
