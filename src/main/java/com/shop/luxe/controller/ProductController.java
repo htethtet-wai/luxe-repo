@@ -105,4 +105,9 @@ public class ProductController {
         productReposity.deleteById(id);
         return "redirect:/products";
     }
+    // view product in user page
+    @GetMapping({"/shop","/products.html"})
+    public String viewShop(){
+        return "user/products";//user/products.html
+    }
 }
